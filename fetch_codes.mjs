@@ -1,9 +1,7 @@
 name: Fetch Nusuk Invite Codes
 on:
-Runs automatically every 15 minutes
 schedule:
 - cron: '*/15 * * * *'
-Allows you to click "Run workflow" manually in the GitHub Actions tab
 workflow_dispatch:
 permissions:
 contents: write
