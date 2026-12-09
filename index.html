@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nusuk Key Hub — Invite Code Chart & Extractor</title>
+  <title>Nusuk Key Hub — Live Invite Code Chart</title>
 
-  <!-- Google Fonts: Inter & JetBrains Mono for crisp invite codes -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +13,6 @@
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Tailwind Configuration matching the Nusuk App Palette -->
   <script>
     tailwind.config = {
       theme: {
@@ -39,7 +38,6 @@
   </script>
 
   <style>
-    /* Subtle radial ambient glow matching the Nusuk app header */
     body {
       background-color: #FBF9F5;
       background-image:
@@ -48,7 +46,6 @@
       background-attachment: fixed;
     }
 
-    /* Smooth card tap animation */
     .code-card {
       transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
     }
@@ -56,7 +53,6 @@
       transform: scale(0.97);
     }
 
-    /* Hide scrollbar for horizontal filter pills on mobile */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -64,17 +60,24 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-fast {
+      animation: spinSlow 0.8s linear infinite;
+    }
   </style>
 </head>
 <body class="font-sans text-nusuk-ink antialiased min-h-screen flex flex-col selection:bg-nusuk-emerald selection:text-white">
 
   <!-- ==================== STICKY TOP NAVIGATION ==================== -->
   <header class="sticky top-0 z-40 backdrop-blur-xl bg-nusuk-cream/85 border-b border-stone-200/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-nusuk-emerald flex items-center justify-center text-white shadow-sm shrink-0">
-          <!-- Key SVG Icon -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
           </svg>
@@ -83,17 +86,30 @@
           <h1 class="text-base sm:text-lg font-bold tracking-tight text-stone-900 leading-tight truncate">
             Nusuk Key Hub
           </h1>
-          <p class="text-xs text-stone-500 truncate">Umrah Challenge Invite Code Chart</p>
+          <p id="scanStatusText" class="text-[11px] text-stone-500 truncate">Auto-scanning live feeds...</p>
         </div>
       </div>
 
       <!-- Right Header Actions -->
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Direct Browser Live Scan Button -->
+        <button
+          id="btnLiveScan"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-nusuk-emerald text-xs sm:text-sm font-semibold transition cursor-pointer"
+          title="Scan live public social feeds directly from your browser"
+        >
+          <svg id="scanIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span class="hidden sm:inline">Scan Live</span>
+        </button>
+
         <!-- Quick Copy Next Fresh Code Button -->
         <button
           id="btnCopyNext"
           type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-900 hover:bg-stone-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
           title="Copy the next untried code immediately"
         >
           <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -102,20 +118,6 @@
           <span class="hidden sm:inline">Copy Next Fresh</span>
           <span class="sm:hidden">Next</span>
         </button>
-
-        <!-- Live API Connector Button -->
-        <button
-          id="btnOpenApiModal"
-          type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white border border-stone-200 hover:border-stone-300 text-stone-700 text-xs sm:text-sm font-medium shadow-xs transition cursor-pointer"
-          title="Connect a live JSON feed or webhook"
-        >
-          <span id="liveDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span class="hidden md:inline">Feed Settings</span>
-          <svg class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" />
-          </svg>
-        </button>
       </div>
     </div>
   </header>
@@ -123,23 +125,21 @@
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- HERO STATS & EXPLAINER -->
+    <!-- HERO STATS & SOCIAL LAUNCHERS -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <!-- Left Hero Card -->
       <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-sm flex flex-col justify-between gap-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="space-y-1.5 max-w-2xl">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-nusuk-sand text-nusuk-bronze text-xs font-semibold">
-              <span>🕋</span>
-              <span>Tap any code to copy instantly</span>
-            </div>
-            <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
-              Collect More Challenge Keys Faster
-            </h2>
-            <p class="text-sm text-stone-600 leading-relaxed">
-              Browse invite codes in one clean chart, pull fresh <span class="font-mono font-semibold text-stone-800">NG-</span> codes directly from X &amp; Threads using our bulk extractor, or submit your own code so others can help you earn keys.
-            </p>
+        <div class="space-y-1.5 max-w-2xl">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-nusuk-sand text-nusuk-bronze text-xs font-semibold">
+            <span>🕋</span>
+            <span>Tap any code to copy instantly</span>
           </div>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight text-stone-900">
+            Collect More Challenge Keys Faster
+          </h2>
+          <p class="text-sm text-stone-600 leading-relaxed">
+            This page automatically scans public feeds for <span class="font-mono font-semibold text-stone-800">NG-</span> codes right in your browser—no backend needed. Want even more? Tap <strong>X Latest</strong> or <strong>Threads</strong>, copy the posts, and hit <strong>1-Tap Paste &amp; Extract</strong>!
+          </p>
         </div>
 
         <!-- Live Counters -->
@@ -157,7 +157,7 @@
             <div id="statCopied" class="text-xl font-bold text-nusuk-bronze mt-0.5">0</div>
           </div>
           <div class="rounded-2xl bg-slate-50 border border-slate-200/70 p-3">
-            <div class="text-xs font-medium text-slate-600">Extracted / Real</div>
+            <div class="text-xs font-medium text-slate-600">Live / Extracted</div>
             <div id="statReal" class="text-xl font-bold text-nusuk-slate mt-0.5">0</div>
           </div>
         </div>
@@ -171,12 +171,11 @@
             Live Social Search Launchers
           </h3>
           <p class="text-xs text-stone-500 mt-1 leading-relaxed">
-            Open live sorted feeds on social platforms, copy the posts, and paste them into the Extractor below to grab 100s of real codes at once.
+            Open live sorted feeds on X &amp; Threads, select &amp; copy posts, then tap <strong>1-Tap Paste &amp; Extract</strong> below.
           </p>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <!-- X (Twitter) Live Search -->
           <a
             href="https://x.com/search?q=%22NG-%22%20(nusuk%20OR%20umrah%20OR%20%D9%86%D8%B3%D9%83)&src=typed_query&f=live"
             target="_blank"
@@ -187,7 +186,6 @@
             <span>X Latest</span>
           </a>
 
-          <!-- Threads Live Search -->
           <a
             href="https://www.threads.net/search?q=NG-%20nusuk&serp_type=recent"
             target="_blank"
@@ -198,7 +196,6 @@
             <span>Threads</span>
           </a>
 
-          <!-- Reddit Search -->
           <a
             href="https://www.reddit.com/search/?q=%22NG-%22+nusuk&sort=new"
             target="_blank"
@@ -208,7 +205,6 @@
             <span>Reddit New</span>
           </a>
 
-          <!-- Google Real-time Social Index -->
           <a
             href="https://www.google.com/search?q=%22NG-%22+nusuk+(site%3Ax.com+OR+site%3Athreads.net)&tbs=qdr:d"
             target="_blank"
@@ -223,21 +219,20 @@
 
     <!-- ==================== SMART TOOLS PANEL (EXTRACTOR & SUBMIT) ==================== -->
     <section class="bg-white rounded-3xl border border-stone-200/80 shadow-sm overflow-hidden">
-      <!-- Tool Tabs -->
       <div class="flex border-b border-stone-200/80 bg-stone-50/70 px-4 pt-3 gap-2">
         <button
           id="tabExtractor"
           type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-2xl border-b-2 border-nusuk-emerald text-nusuk-emerald bg-white cursor-pointer transition"
         >
-          ⚡ Smart Bulk Extractor (Paste from X / Threads)
+          ⚡ Bulk Extractor (X / Threads)
         </button>
         <button
           id="tabSubmit"
           type="button"
           class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-t-2xl border-b-2 border-transparent text-stone-500 hover:text-stone-800 cursor-pointer transition"
         >
-          ➕ Share Your Code
+          ➕ Add Your Code
         </button>
       </div>
 
@@ -245,7 +240,7 @@
       <div id="panelExtractor" class="p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p class="text-xs sm:text-sm text-stone-600">
-            Copy a whole page of tweets, Threads replies, or WhatsApp/Telegram messages and paste them below. We automatically pull out every valid <span class="font-mono font-semibold text-stone-800">NG-xxxxxxxx</span> code and remove duplicates.
+            Copy tweets, Threads comments, or WhatsApp messages and tap <strong>1-Tap Paste &amp; Extract</strong> (or paste below). Every <span class="font-mono font-semibold text-stone-800">NG-</span> code is pulled automatically.
           </p>
           <div class="flex items-center gap-2 shrink-0">
             <label for="extractPlatform" class="text-xs font-medium text-stone-500">Source:</label>
@@ -264,29 +259,35 @@
         <textarea
           id="extractorInput"
           rows="3"
-          placeholder="Paste raw text from X, Threads, or chat here... Example: 'Use my Nusuk Umrah code NG-Pq78Rs2T for a free key! Also try NG-K9m2Vx4L'"
+          placeholder="Paste raw text from X, Threads, or chat here... Example: 'Use my Nusuk code NG-Pq78Rs2T for a free key!'"
           class="w-full rounded-2xl border border-stone-200 bg-nusuk-cream/60 p-3.5 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-nusuk-emerald/30 focus:border-nusuk-emerald transition"
         ></textarea>
 
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div id="extractPreview" class="text-xs text-stone-500 font-medium">
             Detected codes: <span class="font-bold text-stone-800">0</span>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               id="btnClearExtract"
               type="button"
-              class="px-3.5 py-2 rounded-full text-xs font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer"
+              class="px-3 py-2 rounded-full text-xs font-semibold text-stone-600 hover:bg-stone-100 transition cursor-pointer"
             >
               Clear
+            </button>
+            <button
+              id="btnPasteExtract"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-amber-100 hover:bg-amber-200 text-nusuk-bronze text-xs sm:text-sm font-semibold transition cursor-pointer"
+            >
+              <span>📋 1-Tap Paste &amp; Extract</span>
             </button>
             <button
               id="btnRunExtract"
               type="button"
               class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-nusuk-emerald hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
             >
-              <span>Extract &amp; Add to Chart</span>
-              <span>→</span>
+              <span>Extract to Chart →</span>
             </button>
           </div>
         </div>
@@ -347,7 +348,6 @@
     <!-- ==================== FILTER & SEARCH TOOLBAR ==================== -->
     <section class="space-y-3">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <!-- Search Input -->
         <div class="relative flex-1 max-w-md">
           <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
@@ -360,7 +360,6 @@
           />
         </div>
 
-        <!-- Right Controls: Sort & Hide Used Toggle -->
         <div class="flex flex-wrap items-center gap-2.5">
           <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-white border border-stone-200 text-xs font-semibold text-stone-700 cursor-pointer select-none shadow-xs">
             <input id="toggleHideUsed" type="checkbox" class="rounded accent-nusuk-emerald w-3.5 h-3.5 cursor-pointer" />
@@ -380,7 +379,6 @@
             id="btnResetDemo"
             type="button"
             class="px-3 py-2 rounded-full bg-white border border-stone-200 hover:bg-stone-100 text-xs font-medium text-stone-500 transition cursor-pointer"
-            title="Clear your copied history"
           >
             Reset Tried
           </button>
@@ -388,43 +386,35 @@
       </div>
 
       <!-- Platform Filter Pills -->
-      <div id="platformFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <!-- Rendered dynamically via JS -->
-      </div>
+      <div id="platformFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- ==================== CODE CHART GRID (100+ CODES) ==================== -->
+    <!-- ==================== CODE CHART GRID ==================== -->
     <section aria-label="Invite Code Chart">
-      <!-- Info Banner for Sample vs Real Codes -->
       <div id="sampleNotice" class="mb-4 px-4 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
         <div class="flex items-center gap-2">
           <span>💡</span>
           <span>
-            <strong>Tip:</strong> Sample demo codes are pre-loaded to preview the 100+ code chart. Live codes from GitHub Actions (`codes.json`) or the Bulk Extractor appear at the top automatically.
+            <strong>Tip:</strong> Demo codes are shown below to fill the grid. Real live codes scanned from Bluesky/Reddit or extracted from X/Threads appear at the very top with a green <strong>Live</strong> badge.
           </span>
         </div>
         <button id="btnClearSamples" type="button" class="underline font-semibold hover:text-amber-700 cursor-pointer shrink-0">
-          Hide Sample Codes
+          Hide Demo Codes
         </button>
       </div>
 
-      <!-- Grid Container -->
-      <div id="codeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-        <!-- Code cards injected by JavaScript -->
-      </div>
+      <div id="codeGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
 
-      <!-- Empty State -->
       <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/80">
         <div class="w-12 h-12 rounded-2xl bg-stone-100 text-stone-400 flex items-center justify-center mx-auto mb-3 text-xl">
           🔑
         </div>
         <h3 class="text-base font-bold text-stone-800">No matching codes found</h3>
         <p class="text-sm text-stone-500 mt-1 max-w-md mx-auto">
-          Try clearing your filters, unchecking "Hide Copied &amp; Invalid", or paste fresh codes from X &amp; Threads into the Bulk Extractor.
+          Tap <strong>Scan Live</strong> in the top bar or paste fresh posts from X &amp; Threads into the Bulk Extractor.
         </p>
       </div>
 
-      <!-- Load More Button -->
       <div id="loadMoreWrap" class="mt-6 text-center hidden">
         <button
           id="btnLoadMore"
@@ -437,65 +427,12 @@
     </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
   <footer class="mt-12 border-t border-stone-200/80 bg-white/60 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-      <p>Nusuk Key Hub — Independent community utility for organizing invite codes. Not affiliated with Nusuk.</p>
-      <p>All tried/copied states are saved locally in your browser.</p>
+      <p>Nusuk Key Hub — Runs 100% in your browser. Not affiliated with Nusuk.</p>
+      <p>Copied &amp; extracted codes are saved locally on your device.</p>
     </div>
   </footer>
-
-  <!-- ==================== LIVE API FEED CONNECTOR MODAL ==================== -->
-  <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/50 backdrop-blur-xs">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-stone-200 space-y-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <h3 class="text-lg font-bold text-stone-900">Connect Live Social Feed (API)</h3>
-          <p class="text-xs text-stone-500 mt-0.5">
-            Your GitHub Pages site automatically checks <span class="font-mono font-semibold">./codes.json</span>. You can also paste any custom JSON endpoint below.
-          </p>
-        </div>
-        <button id="btnCloseApiModal" type="button" class="p-1.5 rounded-full hover:bg-stone-100 text-stone-500 cursor-pointer">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <label for="apiUrlInput" class="block text-xs font-semibold text-stone-700 mb-1">
-            JSON Endpoint URL
-          </label>
-          <input
-            id="apiUrlInput"
-            type="url"
-            placeholder="./codes.json or https://your-worker.workers.dev"
-            class="w-full rounded-2xl border border-stone-200 bg-nusuk-cream/60 px-3.5 py-2.5 text-sm text-stone-900 focus:outline-none focus:ring-2 focus:ring-nusuk-emerald/30 focus:border-nusuk-emerald"
-          />
-        </div>
-
-        <div class="rounded-2xl bg-stone-50 border border-stone-200/80 p-3.5 text-xs text-stone-600 space-y-1.5">
-          <div class="font-semibold text-stone-800">Expected JSON Format:</div>
-          <pre class="font-mono text-[11px] bg-stone-900 text-emerald-300 p-2.5 rounded-xl overflow-x-auto">{
-  "codes": [
-    { "code": "NG-Pq78Rs2T", "platform": "X", "author": "@user1" },
-    { "code": "NG-9xK2Lm4P", "platform": "Threads", "author": "@user2" }
-  ]
-}</pre>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="btnDisconnectApi" type="button" class="px-4 py-2 rounded-full text-xs font-semibold text-stone-600 hover:bg-stone-100 cursor-pointer">
-          Disconnect
-        </button>
-        <button id="btnSyncApi" type="button" class="px-5 py-2 rounded-full bg-nusuk-emerald hover:bg-emerald-800 text-white text-xs sm:text-sm font-semibold shadow-sm cursor-pointer">
-          Save &amp; Sync Now
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div
@@ -515,22 +452,12 @@
     (function () {
       'use strict';
 
-      // =========================================================================
-      // 1. CONSTANTS & STORAGE KEYS
-      // =========================================================================
-      const STORAGE_KEY_CODES = 'nusuk_hub_custom_codes_v1';
-      const STORAGE_KEY_STATE = 'nusuk_hub_user_state_v1';
-      const STORAGE_KEY_API   = 'nusuk_hub_api_url_v1';
-
-      // Matches official Nusuk invite code format observed in app: NG- followed by 6-12 alphanumeric chars
+      const STORAGE_KEY_CODES = 'nusuk_hub_custom_codes_v2';
+      const STORAGE_KEY_STATE = 'nusuk_hub_user_state_v2';
       const CODE_REGEX = /\bNG-[A-Za-z0-9]{6,12}\b/g;
-
-      const PLATFORMS = ['All', 'X', 'Threads', 'Telegram', 'Reddit', 'Community'];
+      const PLATFORMS = ['All', 'X', 'Threads', 'Reddit', 'Bluesky', 'Telegram', 'Community'];
       const PAGE_SIZE = 48;
 
-      // =========================================================================
-      // 2. STATE MANAGEMENT
-      // =========================================================================
       let state = {
         allCodes: [],
         userCodes: [],
@@ -543,11 +470,11 @@
         hideUsed: false,
         sortBy: 'newest',
         visibleCount: PAGE_SIZE,
-        apiUrl: ''
+        isScanning: false
       };
 
       // =========================================================================
-      // 3. DEMO DATA GENERATOR (120 sample codes for previewing the chart)
+      // DEMO DATA GENERATOR (120 sample codes)
       // =========================================================================
       function generateSampleCodes(count = 120) {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
@@ -555,29 +482,20 @@
         const prefixes = ['@ahmad_', '@fatima_', '@zayd_', '@noor_', '@omar_', '@aisha_', '@bilal_', '@maryam_', '@yusuf_', '@sara_'];
         const now = Date.now();
         const samples = [];
-
         let seed = 42197;
         function rand() {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         }
-
         for (let i = 0; i < count; i++) {
           let suffix = '';
-          for (let j = 0; j < 8; j++) {
-            suffix += chars[Math.floor(rand() * chars.length)];
-          }
-          const platform = platforms[Math.floor(rand() * platforms.length)];
-          const author = prefixes[Math.floor(rand() * prefixes.length)] + Math.floor(10 + rand() * 890);
-          const minutesAgo = Math.floor(rand() * 360) + 1;
-          const votes = Math.floor(rand() * 14);
-
+          for (let j = 0; j < 8; j++) suffix += chars[Math.floor(rand() * chars.length)];
           samples.push({
             code: 'NG-' + suffix,
-            platform,
-            author,
-            timestamp: now - minutesAgo * 60 * 1000,
-            upvotes: votes,
+            platform: platforms[Math.floor(rand() * platforms.length)],
+            author: prefixes[Math.floor(rand() * prefixes.length)] + Math.floor(10 + rand() * 890),
+            timestamp: now - (Math.floor(rand() * 360) + 60) * 60 * 1000,
+            upvotes: Math.floor(rand() * 14),
             isSample: true
           });
         }
@@ -587,27 +505,19 @@
       const SAMPLE_CODES = generateSampleCodes(120);
 
       // =========================================================================
-      // 4. PERSISTENCE HELPERS
+      // STORAGE
       // =========================================================================
       function loadFromStorage() {
         try {
           const savedCodes = localStorage.getItem(STORAGE_KEY_CODES);
-          if (savedCodes) {
-            state.userCodes = JSON.parse(savedCodes) || [];
-          }
-          const savedUserState = localStorage.getItem(STORAGE_KEY_STATE);
-          if (savedUserState) {
-            const parsed = JSON.parse(savedUserState);
-            state.copiedMap = parsed.copiedMap || {};
-            state.invalidMap = parsed.invalidMap || {};
-            state.upvoteMap = parsed.upvoteMap || {};
-            if (typeof parsed.showSamples === 'boolean') {
-              state.showSamples = parsed.showSamples;
-            }
-          }
-          const savedApi = localStorage.getItem(STORAGE_KEY_API);
-          if (savedApi) {
-            state.apiUrl = savedApi;
+          if (savedCodes) state.userCodes = JSON.parse(savedCodes) || [];
+          const savedState = localStorage.getItem(STORAGE_KEY_STATE);
+          if (savedState) {
+            const p = JSON.parse(savedState);
+            state.copiedMap = p.copiedMap || {};
+            state.invalidMap = p.invalidMap || {};
+            state.upvoteMap = p.upvoteMap || {};
+            if (typeof p.showSamples === 'boolean') state.showSamples = p.showSamples;
           }
         } catch (err) {
           console.error('Storage load error:', err);
@@ -616,11 +526,7 @@
       }
 
       function saveUserCodes() {
-        try {
-          localStorage.setItem(STORAGE_KEY_CODES, JSON.stringify(state.userCodes));
-        } catch (err) {
-          console.error('Storage save codes error:', err);
-        }
+        try { localStorage.setItem(STORAGE_KEY_CODES, JSON.stringify(state.userCodes)); } catch {}
       }
 
       function saveUserState() {
@@ -631,105 +537,243 @@
             upvoteMap: state.upvoteMap,
             showSamples: state.showSamples
           }));
-        } catch (err) {
-          console.error('Storage save state error:', err);
-        }
+        } catch {}
       }
 
       function rebuildCodeList() {
         const seen = new Set();
         const combined = [];
-
         for (const item of state.userCodes) {
           const key = item.code.toUpperCase();
-          if (!seen.has(key)) {
-            seen.add(key);
-            combined.push(item);
-          }
+          if (!seen.has(key)) { seen.add(key); combined.push(item); }
         }
-
         if (state.showSamples) {
           for (const item of SAMPLE_CODES) {
             const key = item.code.toUpperCase();
-            if (!seen.has(key)) {
-              seen.add(key);
-              combined.push(item);
-            }
+            if (!seen.has(key)) { seen.add(key); combined.push(item); }
           }
         }
-
         state.allCodes = combined;
       }
 
       // =========================================================================
-      // 5. CLIPBOARD & TOAST UTILITIES
+      // DIRECT BROWSER LIVE SOCIAL SCANNER (NO GITHUB ACTIONS NEEDED!)
+      // =========================================================================
+      function extractCodesFromText(text) {
+        if (!text) return [];
+        const matches = text.match(CODE_REGEX) || [];
+        const uniqueMap = new Map();
+        for (const m of matches) {
+          const upper = m.toUpperCase();
+          if (!uniqueMap.has(upper)) uniqueMap.set(upper, m);
+        }
+        return Array.from(uniqueMap.values());
+      }
+
+      async function fetchBlueskyLive() {
+        const found = [];
+        const queries = ['NG- nusuk', 'NG- umrah', 'NG- نسك'];
+        for (const q of queries) {
+          try {
+            const url = `https://public.api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&sort=latest&limit=50`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            for (const post of (data.posts || [])) {
+              const text = post?.record?.text || '';
+              const codes = extractCodesFromText(text);
+              const handle = post?.author?.handle ? `@${post.author.handle}` : 'Bluesky User';
+              const ts = post?.record?.createdAt ? Date.parse(post.record.createdAt) : Date.now();
+              for (const code of codes) {
+                found.push({
+                  code,
+                  platform: 'Bluesky',
+                  author: handle,
+                  timestamp: Number.isNaN(ts) ? Date.now() : ts,
+                  upvotes: Number(post?.likeCount || 0),
+                  isSample: false
+                });
+              }
+            }
+          } catch {}
+        }
+        return found;
+      }
+
+      async function fetchRedditLive() {
+        const found = [];
+        const queries = ['"NG-" nusuk', '"NG-" umrah'];
+        for (const q of queries) {
+          try {
+            const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(q)}&sort=new&limit=50`;
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const data = await res.json();
+            for (const child of (data?.data?.children || [])) {
+              const d = child?.data;
+              if (!d) continue;
+              const codes = extractCodesFromText(`${d.title || ''} ${d.selftext || ''}`);
+              for (const code of codes) {
+                found.push({
+                  code,
+                  platform: 'Reddit',
+                  author: d.author ? `u/${d.author}` : 'Reddit User',
+                  timestamp: d.created_utc ? d.created_utc * 1000 : Date.now(),
+                  upvotes: Math.max(0, Number(d.ups || 0)),
+                  isSample: false
+                });
+              }
+            }
+          } catch {}
+        }
+        return found;
+      }
+
+      async function runLiveBrowserScan(isManual = false) {
+        if (state.isScanning) return;
+        state.isScanning = true;
+
+        const scanIcon = document.getElementById('scanIcon');
+        const statusEl = document.getElementById('scanStatusText');
+        scanIcon.classList.add('animate-spin-fast');
+        statusEl.textContent = 'Scanning live feeds...';
+
+        try {
+          const [bskyCodes, redditCodes] = await Promise.all([
+            fetchBlueskyLive(),
+            fetchRedditLive()
+          ]);
+
+          const freshList = [...bskyCodes, ...redditCodes];
+          const existingSet = new Set(state.userCodes.map((c) => c.code.toUpperCase()));
+          let added = 0;
+
+          for (const item of freshList) {
+            const key = item.code.toUpperCase();
+            if (!existingSet.has(key)) {
+              existingSet.add(key);
+              state.userCodes.unshift(item);
+              added++;
+            }
+          }
+
+          if (added > 0) {
+            saveUserCodes();
+            rebuildCodeList();
+            renderAll();
+          }
+
+          const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          statusEl.textContent = `Live scanned at ${timeStr} • ${state.userCodes.length} live codes`;
+
+          if (isManual) {
+            if (added > 0) {
+              showToast(`Found ${added} new live code(s)!`, '🚀');
+            } else {
+              showToast('Feeds scanned! Use X/Threads buttons for more codes.', '✅');
+            }
+          }
+        } catch (err) {
+          statusEl.textContent = 'Ready • Tap Scan Live anytime';
+          if (isManual) showToast('Scan finished (some feeds may be rate-limited).', 'ℹ️');
+        } finally {
+          state.isScanning = false;
+          scanIcon.classList.remove('animate-spin-fast');
+        }
+      }
+
+      // =========================================================================
+      // CLIPBOARD & TOAST
       // =========================================================================
       let toastTimer = null;
       function showToast(message, icon = '✅') {
         const toast = document.getElementById('toast');
         document.getElementById('toastIcon').textContent = icon;
         document.getElementById('toastMessage').textContent = message;
-
         toast.classList.remove('opacity-0', 'translate-y-4');
         toast.classList.add('opacity-100', 'translate-y-0');
-
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           toast.classList.add('opacity-0', 'translate-y-4');
           toast.classList.remove('opacity-100', 'translate-y-0');
-        }, 2300);
+        }, 2400);
       }
 
       function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
         try {
           const tempInput = document.createElement('textarea');
           tempInput.value = text;
           tempInput.setAttribute('readonly', '');
           tempInput.style.position = 'fixed';
           tempInput.style.top = '-9999px';
-          tempInput.style.left = '-9999px';
           document.body.appendChild(tempInput);
           tempInput.select();
           tempInput.setSelectionRange(0, text.length);
-          const success = document.execCommand('copy');
+          const ok = document.execCommand('copy');
           document.body.removeChild(tempInput);
-          return success;
-        } catch (err) {
-          console.error('Copy failed:', err);
+          return ok;
+        } catch {
           return false;
         }
       }
 
       function handleCopyCode(code) {
-        const ok = copyTextToClipboard(code);
+        copyTextToClipboard(code);
         state.copiedMap[code] = Date.now();
         saveUserState();
         renderAll();
-        if (ok) {
-          showToast(`Copied ${code} — paste in Nusuk app!`, '🔑');
-        } else {
-          showToast(`Selected ${code} (copy manually if blocked)`, '📋');
+        showToast(`Copied ${code} — paste in Nusuk app!`, '🔑');
+      }
+
+      function addExtractedCodes(rawText, platform) {
+        const found = extractCodesFromText(rawText);
+        if (found.length === 0) {
+          showToast('No valid NG-xxxxxxxx codes found in pasted text.', '⚠️');
+          return 0;
         }
+
+        const existingSet = new Set(state.userCodes.map((c) => c.code.toUpperCase()));
+        let addedCount = 0;
+
+        for (const code of found.reverse()) {
+          if (!existingSet.has(code.toUpperCase())) {
+            existingSet.add(code.toUpperCase());
+            state.userCodes.unshift({
+              code,
+              platform,
+              author: `Extracted (${platform})`,
+              timestamp: Date.now(),
+              upvotes: 0,
+              isSample: false
+            });
+            addedCount++;
+          }
+        }
+
+        saveUserCodes();
+        rebuildCodeList();
+        renderAll();
+        showToast(`Added ${addedCount} new code(s) from ${platform}!`, '⚡');
+        return addedCount;
       }
 
       // =========================================================================
-      // 6. FILTERING, SORTING & FORMATTING
+      // RENDERING
       // =========================================================================
       function getFilteredCodes() {
         const q = state.searchQuery.trim().toLowerCase();
-
         let list = state.allCodes.filter((item) => {
-          if (state.activePlatform !== 'All' && item.platform !== state.activePlatform) {
-            return false;
-          }
-          if (state.hideUsed && (state.copiedMap[item.code] || state.invalidMap[item.code])) {
-            return false;
-          }
+          if (state.activePlatform !== 'All' && item.platform !== state.activePlatform) return false;
+          if (state.hideUsed && (state.copiedMap[item.code] || state.invalidMap[item.code])) return false;
           if (q) {
-            const matchCode = item.code.toLowerCase().includes(q);
-            const matchAuthor = (item.author || '').toLowerCase().includes(q);
-            const matchPlatform = (item.platform || '').toLowerCase().includes(q);
-            if (!matchCode && !matchAuthor && !matchPlatform) return false;
+            return (
+              item.code.toLowerCase().includes(q) ||
+              (item.author || '').toLowerCase().includes(q) ||
+              (item.platform || '').toLowerCase().includes(q)
+            );
           }
           return true;
         });
@@ -739,16 +783,21 @@
           const bInv = state.invalidMap[b.code] ? 1 : 0;
           if (aInv !== bInv) return aInv - bInv;
 
+          // Always float real/live codes above demo codes when sorting by newest
+          if (state.sortBy === 'newest' && Boolean(a.isSample) !== Boolean(b.isSample)) {
+            return a.isSample ? 1 : -1;
+          }
+
           if (state.sortBy === 'untried') {
-            const aTried = state.copiedMap[a.code] ? 1 : 0;
-            const bTried = state.copiedMap[b.code] ? 1 : 0;
-            if (aTried !== bTried) return aTried - bTried;
+            const aT = state.copiedMap[a.code] ? 1 : 0;
+            const bT = state.copiedMap[b.code] ? 1 : 0;
+            if (aT !== bT) return aT - bT;
             return b.timestamp - a.timestamp;
           }
           if (state.sortBy === 'working') {
-            const aVotes = (a.upvotes || 0) + (state.upvoteMap[a.code] ? 1 : 0);
-            const bVotes = (b.upvotes || 0) + (state.upvoteMap[b.code] ? 1 : 0);
-            if (bVotes !== aVotes) return bVotes - aVotes;
+            const aV = (a.upvotes || 0) + (state.upvoteMap[a.code] ? 1 : 0);
+            const bV = (b.upvotes || 0) + (state.upvoteMap[b.code] ? 1 : 0);
+            if (bV !== aV) return bV - aV;
             return b.timestamp - a.timestamp;
           }
           return b.timestamp - a.timestamp;
@@ -769,78 +818,45 @@
 
       function getPlatformBadgeClasses(platform) {
         switch (platform) {
-          case 'X':
-            return 'bg-stone-900 text-white';
-          case 'Threads':
-            return 'bg-stone-100 text-stone-800 border border-stone-300';
-          case 'Telegram':
-            return 'bg-sky-50 text-sky-700 border border-sky-200';
-          case 'Reddit':
-            return 'bg-orange-50 text-orange-700 border border-orange-200';
-          default:
-            return 'bg-emerald-50 text-nusuk-emerald border border-emerald-200';
+          case 'X': return 'bg-stone-900 text-white';
+          case 'Threads': return 'bg-stone-100 text-stone-800 border border-stone-300';
+          case 'Bluesky': return 'bg-sky-500 text-white';
+          case 'Telegram': return 'bg-sky-50 text-sky-700 border border-sky-200';
+          case 'Reddit': return 'bg-orange-50 text-orange-700 border border-orange-200';
+          default: return 'bg-emerald-50 text-nusuk-emerald border border-emerald-200';
         }
       }
 
       function escapeHtml(str) {
         return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
       }
 
-      // =========================================================================
-      // 7. RENDER FUNCTIONS
-      // =========================================================================
       function renderStats() {
-        const total = state.allCodes.length;
-        const copiedCount = Object.keys(state.copiedMap).length;
-        const untried = state.allCodes.filter(
+        document.getElementById('statTotal').textContent = state.allCodes.length;
+        document.getElementById('statUntried').textContent = state.allCodes.filter(
           (c) => !state.copiedMap[c.code] && !state.invalidMap[c.code]
         ).length;
-        const realCount = state.userCodes.length;
+        document.getElementById('statCopied').textContent = Object.keys(state.copiedMap).length;
+        document.getElementById('statReal').textContent = state.userCodes.length;
 
-        document.getElementById('statTotal').textContent = total;
-        document.getElementById('statUntried').textContent = untried;
-        document.getElementById('statCopied').textContent = copiedCount;
-        document.getElementById('statReal').textContent = realCount;
-
-        const notice = document.getElementById('sampleNotice');
-        if (!state.showSamples) {
-          notice.classList.add('hidden');
-        } else {
-          notice.classList.remove('hidden');
-        }
-
-        const liveDot = document.getElementById('liveDot');
-        if (state.apiUrl) {
-          liveDot.classList.remove('bg-amber-500');
-          liveDot.classList.add('bg-emerald-500', 'animate-pulse');
-        } else {
-          liveDot.classList.add('bg-amber-500');
-          liveDot.classList.remove('bg-emerald-500', 'animate-pulse');
-        }
+        document.getElementById('sampleNotice').classList.toggle('hidden', !state.showSamples);
       }
 
       function renderPlatformPills() {
         const container = document.getElementById('platformFilters');
         container.innerHTML = PLATFORMS.map((p) => {
           const isActive = state.activePlatform === p;
-          const count =
-            p === 'All'
-              ? state.allCodes.length
-              : state.allCodes.filter((c) => c.platform === p).length;
-
+          const count = p === 'All'
+            ? state.allCodes.length
+            : state.allCodes.filter((c) => c.platform === p).length;
           return `
             <button
               type="button"
               data-platform="${p}"
               class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                isActive
-                  ? 'bg-stone-900 text-white shadow-xs'
-                  : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
+                isActive ? 'bg-stone-900 text-white shadow-xs' : 'bg-white text-stone-600 border border-stone-200 hover:border-stone-300'
               }"
             >
               <span>${p}</span>
@@ -856,7 +872,6 @@
         const grid = document.getElementById('codeGrid');
         const emptyState = document.getElementById('emptyState');
         const loadMoreWrap = document.getElementById('loadMoreWrap');
-
         const filtered = getFilteredCodes();
 
         if (filtered.length === 0) {
@@ -876,16 +891,11 @@
           const totalVotes = (item.upvotes || 0) + (isUpvoted ? 1 : 0);
 
           let cardStyle = 'bg-white border-stone-200/80 hover:border-nusuk-emerald/50 hover:shadow-md';
-          if (isInvalid) {
-            cardStyle = 'bg-stone-100/70 border-stone-200 opacity-55';
-          } else if (isCopied) {
-            cardStyle = 'bg-emerald-50/60 border-emerald-300/80';
-          }
+          if (isInvalid) cardStyle = 'bg-stone-100/70 border-stone-200 opacity-55';
+          else if (isCopied) cardStyle = 'bg-emerald-50/60 border-emerald-300/80';
 
           return `
-            <article
-              class="code-card rounded-2xl border p-3.5 flex flex-col justify-between gap-3 shadow-xs ${cardStyle}"
-            >
+            <article class="code-card rounded-2xl border p-3.5 flex flex-col justify-between gap-3 shadow-xs ${cardStyle}">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide ${getPlatformBadgeClasses(item.platform)}">
@@ -904,11 +914,8 @@
                 type="button"
                 data-copy="${escapeHtml(item.code)}"
                 class="w-full text-left group rounded-xl p-2.5 -mx-0.5 transition cursor-pointer flex items-center justify-between gap-2 ${
-                  isCopied
-                    ? 'bg-emerald-100/70'
-                    : 'bg-nusuk-cream hover:bg-nusuk-sand/80'
+                  isCopied ? 'bg-emerald-100/70' : 'bg-nusuk-cream hover:bg-nusuk-sand/80'
                 }"
-                title="Click to copy ${escapeHtml(item.code)}"
               >
                 <span class="font-mono text-base font-bold tracking-tight ${
                   isInvalid ? 'line-through text-stone-400' : 'text-stone-900'
@@ -925,33 +932,23 @@
               </button>
 
               <div class="flex items-center justify-between gap-2 pt-0.5 text-xs">
-                <span class="text-stone-500 truncate max-w-[55%]" title="${escapeHtml(item.author || 'Anonymous')}">
-                  ${escapeHtml(item.author || 'Anonymous')}
-                </span>
-
+                <span class="text-stone-500 truncate max-w-[55%]">${escapeHtml(item.author || 'Anonymous')}</span>
                 <div class="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     data-upvote="${escapeHtml(item.code)}"
                     class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                      isUpvoted
-                        ? 'bg-emerald-100 text-nusuk-emerald'
-                        : 'text-stone-500 hover:bg-stone-100'
+                      isUpvoted ? 'bg-emerald-100 text-nusuk-emerald' : 'text-stone-500 hover:bg-stone-100'
                     }"
-                    title="Mark as working"
                   >
-                    <span>👍</span>
-                    <span>${totalVotes}</span>
+                    <span>👍</span><span>${totalVotes}</span>
                   </button>
                   <button
                     type="button"
                     data-invalid="${escapeHtml(item.code)}"
                     class="px-2 py-1 rounded-lg text-[11px] font-semibold transition cursor-pointer ${
-                      isInvalid
-                        ? 'bg-red-100 text-red-700'
-                        : 'text-stone-400 hover:bg-red-50 hover:text-red-600'
+                      isInvalid ? 'bg-red-100 text-red-700' : 'text-stone-400 hover:bg-red-50 hover:text-red-600'
                     }"
-                    title="${isInvalid ? 'Restore code' : 'Mark as used / invalid'}"
                   >
                     ${isInvalid ? 'Undo' : '✕ Used'}
                   </button>
@@ -977,117 +974,36 @@
       }
 
       // =========================================================================
-      // 8. BULK EXTRACTOR LOGIC
-      // =========================================================================
-      function extractCodesFromText(text) {
-        const matches = text.match(CODE_REGEX) || [];
-        const uniqueMap = new Map();
-        for (const m of matches) {
-          const upper = m.toUpperCase();
-          if (!uniqueMap.has(upper)) {
-            uniqueMap.set(upper, m);
-          }
-        }
-        return Array.from(uniqueMap.values());
-      }
-
-      // =========================================================================
-      // 9. LIVE API SYNC
-      // =========================================================================
-      async function syncFromApi(url, silent = false) {
-        if (!url) return;
-        try {
-          if (!silent) showToast('Syncing codes from live feed...', '🔄');
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-
-          const rawList = Array.isArray(data) ? data : (data.codes || []);
-          let added = 0;
-          const existingSet = new Set(state.userCodes.map((c) => c.code.toUpperCase()));
-
-          for (const entry of rawList) {
-            const codeStr = typeof entry === 'string' ? entry.trim() : (entry.code || '').trim();
-            if (!/^NG-[A-Za-z0-9]{6,12}$/.test(codeStr)) continue;
-            if (!existingSet.has(codeStr.toUpperCase())) {
-              existingSet.add(codeStr.toUpperCase());
-              state.userCodes.unshift({
-                code: codeStr,
-                platform: entry.platform || 'X',
-                author: entry.author || 'Live Feed',
-                timestamp: entry.timestamp ? Number(entry.timestamp) : Date.now(),
-                upvotes: Number(entry.upvotes || 0),
-                isSample: false
-              });
-              added++;
-            }
-          }
-
-          saveUserCodes();
-          rebuildCodeList();
-          renderAll();
-          if (!silent || added > 0) {
-            showToast(`Synced! Added ${added} new live code(s).`, '🚀');
-          }
-        } catch (err) {
-          console.error('API Sync error:', err);
-          if (!silent) {
-            showToast('Could not fetch feed (check URL or CORS).', '⚠️');
-          }
-        }
-      }
-
-      // =========================================================================
-      // 10. EVENT LISTENERS
+      // EVENTS
       // =========================================================================
       function bindEvents() {
+        document.getElementById('btnLiveScan').addEventListener('click', () => runLiveBrowserScan(true));
+
         document.getElementById('codeGrid').addEventListener('click', (e) => {
           const copyBtn = e.target.closest('[data-copy]');
-          if (copyBtn) {
-            handleCopyCode(copyBtn.getAttribute('data-copy'));
-            return;
-          }
+          if (copyBtn) return handleCopyCode(copyBtn.getAttribute('data-copy'));
 
           const upvoteBtn = e.target.closest('[data-upvote]');
           if (upvoteBtn) {
             const code = upvoteBtn.getAttribute('data-upvote');
-            if (state.upvoteMap[code]) {
-              delete state.upvoteMap[code];
-            } else {
-              state.upvoteMap[code] = true;
-              delete state.invalidMap[code];
-            }
-            saveUserState();
-            renderAll();
-            return;
+            if (state.upvoteMap[code]) delete state.upvoteMap[code];
+            else { state.upvoteMap[code] = true; delete state.invalidMap[code]; }
+            saveUserState(); renderAll(); return;
           }
 
           const invalidBtn = e.target.closest('[data-invalid]');
           if (invalidBtn) {
             const code = invalidBtn.getAttribute('data-invalid');
-            if (state.invalidMap[code]) {
-              delete state.invalidMap[code];
-              showToast(`Restored ${code}`, '↩️');
-            } else {
-              state.invalidMap[code] = true;
-              delete state.upvoteMap[code];
-              showToast(`Marked ${code} as used/invalid`, '✕');
-            }
-            saveUserState();
-            renderAll();
+            if (state.invalidMap[code]) { delete state.invalidMap[code]; showToast(`Restored ${code}`, '↩️'); }
+            else { state.invalidMap[code] = true; delete state.upvoteMap[code]; showToast(`Marked ${code} as used`, '✕'); }
+            saveUserState(); renderAll();
           }
         });
 
         document.getElementById('btnCopyNext').addEventListener('click', () => {
-          const filtered = getFilteredCodes();
-          const nextFresh = filtered.find(
-            (c) => !state.copiedMap[c.code] && !state.invalidMap[c.code]
-          );
-          if (nextFresh) {
-            handleCopyCode(nextFresh.code);
-          } else {
-            showToast('No untried codes left in current filter!', '🔎');
-          }
+          const next = getFilteredCodes().find((c) => !state.copiedMap[c.code] && !state.invalidMap[c.code]);
+          if (next) handleCopyCode(next.code);
+          else showToast('No untried codes left in this filter!', '🔎');
         });
 
         document.getElementById('platformFilters').addEventListener('click', (e) => {
@@ -1120,7 +1036,7 @@
           state.invalidMap = {};
           saveUserState();
           renderAll();
-          showToast('Cleared your copied & invalid history', '🧹');
+          showToast('Cleared copied & invalid history', '🧹');
         });
 
         document.getElementById('btnClearSamples').addEventListener('click', () => {
@@ -1128,7 +1044,7 @@
           saveUserState();
           rebuildCodeList();
           renderAll();
-          showToast('Sample demo codes hidden. Paste real codes above!', '✨');
+          showToast('Demo codes hidden!', '✨');
         });
 
         document.getElementById('btnLoadMore').addEventListener('click', () => {
@@ -1136,6 +1052,7 @@
           renderGrid();
         });
 
+        // Tabs
         const tabExtractor = document.getElementById('tabExtractor');
         const tabSubmit = document.getElementById('tabSubmit');
         const panelExtractor = document.getElementById('panelExtractor');
@@ -1159,8 +1076,10 @@
           panelExtractor.classList.add('hidden');
         });
 
+        // Bulk Extractor
         const extractorInput = document.getElementById('extractorInput');
         const extractPreview = document.getElementById('extractPreview');
+
         extractorInput.addEventListener('input', () => {
           const found = extractCodesFromText(extractorInput.value);
           extractPreview.innerHTML = `Detected codes: <span class="font-bold text-nusuk-emerald">${found.length}</span>`;
@@ -1171,42 +1090,35 @@
           extractPreview.innerHTML = 'Detected codes: <span class="font-bold text-stone-800">0</span>';
         });
 
-        document.getElementById('btnRunExtract').addEventListener('click', () => {
-          const raw = extractorInput.value.trim();
-          const found = extractCodesFromText(raw);
-          if (found.length === 0) {
-            showToast('No valid NG-xxxxxxxx codes found in pasted text.', '⚠️');
-            return;
-          }
-
-          const platform = document.getElementById('extractPlatform').value;
-          const existingSet = new Set(state.userCodes.map((c) => c.code.toUpperCase()));
-          let addedCount = 0;
-
-          for (const code of found.reverse()) {
-            if (!existingSet.has(code.toUpperCase())) {
-              existingSet.add(code.toUpperCase());
-              state.userCodes.unshift({
-                code,
-                platform,
-                author: `Extracted (${platform})`,
-                timestamp: Date.now(),
-                upvotes: 0,
-                isSample: false
-              });
-              addedCount++;
+        // 1-Tap Paste from Clipboard & Extract
+        document.getElementById('btnPasteExtract').addEventListener('click', async () => {
+          try {
+            if (!navigator.clipboard || !navigator.clipboard.readText) {
+              throw new Error('Clipboard read unavailable');
             }
+            const clipText = await navigator.clipboard.readText();
+            if (!clipText.trim()) {
+              showToast('Your clipboard is empty! Copy posts from X/Threads first.', '📋');
+              return;
+            }
+            const platform = document.getElementById('extractPlatform').value;
+            addExtractedCodes(clipText, platform);
+          } catch {
+            extractorInput.focus();
+            showToast('Tap inside the text box and select Paste, then tap Extract!', '📋');
           }
-
-          saveUserCodes();
-          rebuildCodeList();
-          renderAll();
-
-          extractorInput.value = '';
-          extractPreview.innerHTML = 'Detected codes: <span class="font-bold text-stone-800">0</span>';
-          showToast(`Extracted ${addedCount} new code(s) into the chart!`, '⚡');
         });
 
+        document.getElementById('btnRunExtract').addEventListener('click', () => {
+          const platform = document.getElementById('extractPlatform').value;
+          const added = addExtractedCodes(extractorInput.value, platform);
+          if (added > 0) {
+            extractorInput.value = '';
+            extractPreview.innerHTML = 'Detected codes: <span class="font-bold text-stone-800">0</span>';
+          }
+        });
+
+        // Submit Single Code
         document.getElementById('submitCodeForm').addEventListener('submit', (e) => {
           e.preventDefault();
           const codeInput = document.getElementById('inputNewCode');
@@ -1216,12 +1128,9 @@
           const code = codeInput.value.trim();
           if (!/^NG-[A-Za-z0-9]{6,12}$/.test(code)) {
             showToast('Code must start with NG- followed by 6–12 letters/numbers.', '⚠️');
-            codeInput.focus();
             return;
           }
-
-          const exists = state.userCodes.some((c) => c.code.toUpperCase() === code.toUpperCase());
-          if (exists) {
+          if (state.userCodes.some((c) => c.code.toUpperCase() === code.toUpperCase())) {
             showToast('That code is already in your chart!', 'ℹ️');
             return;
           }
@@ -1238,67 +1147,17 @@
           saveUserCodes();
           rebuildCodeList();
           renderAll();
-
           codeInput.value = '';
           authorInput.value = '';
           showToast(`Added ${code} to the top of the chart!`, '🎉');
         });
-
-        const apiModal = document.getElementById('apiModal');
-        const apiUrlInput = document.getElementById('apiUrlInput');
-
-        document.getElementById('btnOpenApiModal').addEventListener('click', () => {
-          apiUrlInput.value = state.apiUrl || '';
-          apiModal.classList.remove('hidden');
-          apiModal.classList.add('flex');
-        });
-
-        function closeApiModal() {
-          apiModal.classList.add('hidden');
-          apiModal.classList.remove('flex');
-        }
-
-        document.getElementById('btnCloseApiModal').addEventListener('click', closeApiModal);
-        apiModal.addEventListener('click', (e) => {
-          if (e.target === apiModal) closeApiModal();
-        });
-
-        document.getElementById('btnDisconnectApi').addEventListener('click', () => {
-          state.apiUrl = '';
-          localStorage.removeItem(STORAGE_KEY_API);
-          apiUrlInput.value = '';
-          renderStats();
-          closeApiModal();
-          showToast('Live feed disconnected', '🔌');
-        });
-
-        document.getElementById('btnSyncApi').addEventListener('click', () => {
-          const url = apiUrlInput.value.trim();
-          if (!url) {
-            showToast('Please enter a valid JSON endpoint URL.', '⚠️');
-            return;
-          }
-          state.apiUrl = url;
-          localStorage.setItem(STORAGE_KEY_API, url);
-          closeApiModal();
-          renderStats();
-          syncFromApi(url);
-        });
       }
 
-      // =========================================================================
-      // 11. BOOTSTRAP
-      // =========================================================================
+      // Bootstrap
       loadFromStorage();
       bindEvents();
       renderAll();
-
-      // Auto-sync on load: use saved custom feed URL, or silently check local ./codes.json (GitHub Pages)
-      if (state.apiUrl) {
-        syncFromApi(state.apiUrl);
-      } else {
-        syncFromApi('./codes.json', true);
-      }
+      runLiveBrowserScan(false);
     })();
   </script>
 </body>
